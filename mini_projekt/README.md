@@ -1,35 +1,44 @@
-# Félév Végi Mini Projekt
-**Mikroprocesszoros Rendszerek Laboratórium**
+# ÁLLÍTHATÓ DIGITÁLIS VISSZASZÁMLÁLÓ IDŐZÍTŐ OLED KIJELZŐVEL
 
----
+## A PROJEKT CÉLJA
 
-## 🎯 A Projekt Célja
-A félév során megismert perifériák és funkciók közül **legalább 3-4 modul integrálása** egy önállóan működő beágyazott rendszerbe.
+A projekt egy önálló, állítható digitális időzítő megvalósítása ADC, I2C, GPIO és TIM1 perifériák integrálásával.
+A felhasználó potenciométerrel 5 és 120 másodperc közötti időt állíthat be, az OLED kijelző a hátralévő időt perc:másodperc formátumban, grafikus folyamatjelző sávval és állapotfelirattal jeleníti meg, az idő lejáratát villogó LED jelzi.
 
----
+## FELHASZNÁLT PERIFÉRIÁK
 
-## 📋 Választható Példatémák
-1. **AD + Kijelző + PWM**:
-   - Analóg bemenet (potenciométer vagy analóg fény/hőmérséklet szenzor ADC-vel).
-   - Mért értékek és állapotok megjelenítése LCD / OLED kijelzőn.
-   - PWM beavatkozó vezérlése (LED fényerő vagy DC ventilátor fordulatszám).
+| Periféria | Feladat | Konfiguráció |
+| --- | --- | --- |
+| ADC1 | Potenciométer kiolvasása | IN10, 12 bit, polling, 25 mintás átlagolás |
+| I2C2 | SSD1306 OLED kezelése | 100 kHz, 7 bites cím: `0x3C`, 128×64 pixel |
+| GPIO | Három nyomógomb és egy LED kezelése | Bemenetek: pull-down; LED: push-pull kimenet |
+| TIM1 | Megszakításos időalap | 168 MHz, PSC = 16799, ARR = 99, 10 ms periódus |
 
-2. **RTC + Szenzor + Kijelzés**:
-   - Valós idejű óra (RTC) kezelése.
-   - Környezeti digitális szenzor (I2C/SPI hőmérséklet/páratartalom) periodikus kiolvasása.
-   - Időbélyeges adatok megjelenítése kijelzőn vagy soros porti naplózása.
+## HARDVERES ÖSSZEÁLLÍTÁS
 
-3. **Pong Játék**:
-   - Kijelző (OLED / LCD grafikus megjelenítés).
-   - Analóg potméteres ütőirányítás (ADC).
-   - Időzített labdamozgás (Timer megszakítás).
-   - Hang- vagy LED visszajelzés gól esetén.
+- Nucleo lap, OLED, 10 kΩ-os potenciométer, három nyomógomb és egy jelző LED szükséges.
 
----
+| Eszköz | STM32 láb / táp |
+| --- | --- |
+| Potenciométer középső lába | `PC0` (`ADC1_IN10`) |
+| Potenciométer szélső lábai | GND és 3,3 V |
+| OLED SDA | `PF0` (`I2C2_SDA`) |
+| OLED SCL | `PF1` (`I2C2_SCL`) |
+| OLED tápellátása | 3,3 V és GND |
+| START gomb | `PE2` (`BTN_START`) |
+| PAUSE / RESUME gomb | `PE3` (`BTN_PAUSE`) |
+| RESET gomb | `PE6` (`BTN_RESET`) |
+| LED | `PD7` (`HMI_LED_1`) |
 
-## 🚀 Teendők
-1. Hozd létre a saját CubeIDE projektedet ebben a mappában a választott mini projekthez!
-2. Konfiguráld az `.ioc` fájlban a szükséges 3-4 perifériát.
-3. Írd meg a szoftvert tiszta, modularizált C nyelven.
-4. Készíts egy rövid működési leírást a projekt mappájában.
-5. Commitold és pushold a saját GitHub repódba a bemutató előtt!
+A gombok lenyomva 3,3 V-ra kapcsolják a bemenetet. A külső LED anódja a `PD7` lábra, katódja soros áramkorlátozó ellenálláson keresztül GND-re csatlakozik. Az I2C buszhoz 3,3 V-ra felhúzó ellenállások szükségesek. Minden eszköz közös GND-re csatlakozik.
+
+## A RENDSZER MŰKÖDÉSE
+
+| Állapot | Kijelzőfelirat | Működés |
+| --- | --- | --- |
+| Időbeállítás | `SET TIME` | A potenciométerrel kiválasztható az idő. |
+| Visszaszámlálás | `RUNNING` | START után csökken a hátralévő idő; a potenciométer állása nem módosítja. |
+| Szünet | `PAUSED` | PAUSE megállítja, újabb PAUSE folytatja a számlálást. |
+| Lejárat | `TIME IS UP!` | A kijelző 00:00 értéket mutat, a LED 500 ms-onként állapotot vált. |
+
+A RESET gomb bármely állapotból visszatér az időbeállításhoz, újra beolvassa a potenciométert és kikapcsolja a LED-et.

@@ -38,3 +38,11 @@ Desktop.ini
 *.bak
 *.swp
 *~
+
+# Helyi segedanyagok
+/*.png
+/*.zip
+
+# Forditasi allomanyok
+Debug/
+Release/
