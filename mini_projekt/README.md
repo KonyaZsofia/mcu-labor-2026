@@ -32,7 +32,7 @@ A felhasználó potenciométerrel 5 és 120 másodperc közötti időt állítha
 
 A gombok lenyomva 3,3 V-ra kapcsolják a bemenetet. A külső LED anódja a `PD7` lábra, katódja soros áramkorlátozó ellenálláson keresztül GND-re csatlakozik. Az I2C buszhoz 3,3 V-ra felhúzó ellenállások szükségesek. Minden eszköz közös GND-re csatlakozik.
 
-## A RENDSZER MŰKÖDÉSE
+## A RENDSZER 
 
 | Állapot | Kijelzőfelirat | Működés |
 | --- | --- | --- |
@@ -42,3 +42,25 @@ A gombok lenyomva 3,3 V-ra kapcsolják a bemenetet. A külső LED anódja a `PD7
 | Lejárat | `TIME IS UP!` | A kijelző 00:00 értéket mutat, a LED 500 ms-onként állapotot vált. |
 
 A RESET gomb bármely állapotból visszatér az időbeállításhoz, újra beolvassa a potenciométert és kikapcsolja a LED-et.
+
+## A RENDSZER MŰKÖDÉSE
+
+A rendszer bekapcsolásakor inicializálódnak a mikrovezérlő perifériái, az OLED kijelző és a visszaszámláláshoz szükséges időzítő.
+
+- **Időbeállítás:** A potenciométer elforgatásával megváltozik az ADC bemenetére érkező analóg feszültség, az ADC a mért értéket digitalizálja, a program 25 mintát átlagol, majd az eredményt 5 és 120 másodperc közötti időértékké alakítja. A beállított idő az I2C kommunikáción keresztül megjelenik az OLED kijelzőn, perc:másodperc formátumban.
+
+- **Visszaszámlálás indítása:** A START nyomógomb lenyomásakor a rendszer eltárolja a kiválasztott időt, és elindítja a visszaszámlálást. A TIM1 időzítő 10 ms-onként megszakítást generál, amely a visszaszámlálás időalapját biztosítja. Az OLED kijelzőn folyamatosan frissül a hátralévő idő és a grafikus folyamatjelző sáv.
+
+- **Szüneteltetés és folytatás:** A PAUSE nyomógomb lenyomásakor a visszaszámlálás megáll, a rendszer megőrzi a hátralévő időt, a kijelzőn pedig a `PAUSED` felirat jelenik meg, majd a gomb ismételt lenyomásakor a visszaszámlálás a megállított értéktől folytatódik.
+
+- **Az idő lejárata:** Amikor a hátralévő idő eléri a nullát, az OLED kijelzőn a `00:00` érték és a `TIME IS UP!` felirat jelenik meg. A GPIO kimenetre csatlakoztatott LED 500 ms-onként állapotot vált, tehát villogni kezd, ezzel jelezve az idő lejáratát.
+
+- **Alaphelyzetbe állítás:** A RESET nyomógomb lenyomásakor a rendszer visszatér az időbeállítási állapotba, kikapcsolja a LED-et, ismét beolvassa a potenciométer aktuális értékét, és lehetővé teszi egy új visszaszámlálás indítását.
+
+
+## A RENDSZER MŰKÖDÉSÉNEK BEMUTATÁSA
+
+Az alábbi videó a megvalósított digitális visszaszámláló
+rendszer működésének egy részletét szemlélteti.
+
+[Működési videó megtekintése](./mukodes_reszlet.mp4)
